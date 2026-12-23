@@ -41,9 +41,11 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     cargo build --release --locked -p serveros-gateway \
     && cp target/release/serveros-gateway /usr/local/bin/serveros-gateway
 
-# PHP with the extensions the panel uses.
+# PHP with the extensions the panel uses. phpredis is pinned because
+# install-php-extensions otherwise takes the newest from PECL, and 6.4.0
+# fails to build on this image (#313).
 FROM dunglas/frankenphp:1-php8.4-bookworm@sha256:21ea814d9cbe65d779bc3f5275af30a5bee498e26fa0b40541189ca249cadab0 AS php
-RUN install-php-extensions bcmath exif gd intl opcache pcntl pdo_pgsql redis sockets zip \
+RUN install-php-extensions bcmath exif gd intl opcache pcntl pdo_pgsql redis-6.3.0 sockets zip \
     && apt-get update \
     && apt-get install -y --no-install-recommends git openssh-client ca-certificates curl libcap2-bin \
     && rm -rf /var/lib/apt/lists/*
